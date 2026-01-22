@@ -10,7 +10,7 @@
 
 Traditional crypto payments expose **everything**:
 - Recipient wallet addresses are publicly visible
-- Transaction history is permanently on-chain
+- Transaction history is permanently on-chain 
 - Financial privacy is non-existent for payees
 
 Payment links on other platforms (PayPal, Venmo, Cash App) work because they use centralized servers to hide addresses. On transparent blockchains, this privacy doesn't exist — creating a payment link means doxxing your wallet.
