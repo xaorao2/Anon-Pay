@@ -1,0 +1,91 @@
+// This is your Prisma schema file
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id                String        @id @default(uuid())
+  walletAddress     String        @unique
+  encryptedAddress  String        // Encrypted version for privacy
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  paymentLinks      PaymentLink[]
+  authChallenges    AuthChallenge[]
+
+  @@index([walletAddress])
+  @@map("users")
+}
+
+model PaymentLink {
+  id                        String    @id @default(uuid())
+  userId                    String
+  username                  String    @unique
+  displayName               String
+  bio                       String?
+  linkIdOnChain             String    @unique // On-chain link ID
+  commitmentHash            String    // Privacy commitment hash
+  encryptedRecipientAddress String    // Encrypted recipient address
+  secret                    String    // Secret key for link access
+  isActive                  Boolean   @default(true)
+  totalReceived             BigInt    @default(0) // Total amount in microcredits
+  paymentCount              Int       @default(0)
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  user                      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments                  Payment[]
+
+  @@index([userId])
+  @@index([username])
+  @@index([linkIdOnChain])
+  @@index([isActive])
+  @@map("payment_links")
+}
+
+model Payment {
+  id                  String    @id @default(uuid())
+  linkId              String
+  paymentId           String    @unique // On-chain payment ID
+  amount              BigInt    // Amount in microcredits
+  senderAddressHash   String    // Hash of sender address for privacy
+  encryptedNote       String?   // Optional encrypted note from sender
+  transactionId       String?   // Aleo transaction ID
+  status              String @default("INITIATED") // INITIATED, PENDING, CONFIRMED, FAILED, EXPIRED
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  confirmedAt         DateTime?
+
+  paymentLink         PaymentLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@index([linkId])
+  @@index([paymentId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("payments")
+}
+
+model AuthChallenge {
+  id            String    @id @default(uuid())
+  walletAddress String
+  challenge     String    @unique
+  message       String    // Human-readable message to sign
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  user          User?     @relation(fields: [walletAddress], references: [walletAddress])
+
+  @@index([walletAddress])
+  @@index([challenge])
+  @@index([expiresAt])
+  @@map("auth_challenges")
+}

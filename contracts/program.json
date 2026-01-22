@@ -1,0 +1,6 @@
+{
+  "program": "anonpay_v1.aleo",
+  "version": "0.0.0",
+  "description": "AnonPay - Private Payment Links on Aleo",
+  "license": "MIT"
+}
